@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="project.dailytodo.dao.TodoMapper">
+
+    <resultMap id="todoResultMap" type="project.dailytodo.model.Todo">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="completed" column="completed"/>
+        <result property="todoDate" column="todo_date"/>
+        <result property="todoTime" column="todo_time"/>
+    </resultMap>
+
+    <!-- 할 일 리스트 조회 -->
+    <select id="findByDate"
+            parameterType="java.time.LocalDate"
+            resultMap="todoResultMap">
+        SELECT id, title, completed, todo_date, todo_time
+        FROM todo
+        WHERE todo_date = #{date}
+        ORDER BY id
+    </select>
+
+    <!-- 할 일 생성 -->
+    <insert id="insert"
+            parameterType="project.dailytodo.model.Todo"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO todo (title, completed, todo_date, todo_time)
+        VALUES (#{title}, #{completed}, #{todoDate}, #{todoTime})
+    </insert>
+
+    <!-- 할 일 완료 여부 업데이트 -->
+    <update id="updateCompleted"
+            parameterType="project.dailytodo.model.command.UpdateTodoCompletionCommand">
+        UPDATE todo
+        SET completed = #{completed}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 할 일 수정 -->
+    <update id="updateTodo"
+            parameterType="project.dailytodo.model.command.UpdateTodoCommand">
+        UPDATE todo
+        SET title = #{title}, todo_time = #{todoTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 할 일 삭제 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM todo
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 할 일 알림용 todo 조회 -->
+    <select id="findReminderTodos" resultMap="todoResultMap">
+        SELECT id, title, completed, todo_date, todo_time
+        FROM todo
+        WHERE completed = FALSE
+        AND todo_time IS NOT NULL
+        ORDER BY todo_date, todo_time, id
+    </select>
+</mapper>
