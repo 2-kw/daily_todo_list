@@ -9,8 +9,11 @@ import { TodoCalendar } from './components/TodoCalendar';
 import { TodoForm } from './components/TodoForm';
 // 타입이 선언되어 있을 경우 type을 선언 + Javascript 변환 시 제거 됨
 import { TodoList, type Todo } from './components/TodoList';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const API_BASE_URL = 'http://192.168.11.17:8080';
+// 핸드폰 스토리지 key 추가
+const THEME_STORAGE_KEY = 'daily-todo.theme';
 
 function formatLocalDate(date: Date): string {
     const year = date.getFullYear();
@@ -66,6 +69,8 @@ export default function App() {
     const [searchText, setSearchText] = useState('');
     // 검색어(소문자변환)
     const keyword = searchText.trim().toLowerCase();
+    // 테마 상태
+    const [isThemeBusy, setIsThemeBusy] = useState(true);
 
     const theme = isDarkMode ? appThemes.dark : appThemes.light;
     const themedStyles = theme.styles;
@@ -137,6 +142,31 @@ export default function App() {
         loadTodos();
         return () => controller.abort();
     }, [selectedDate]);
+
+    useEffect(() => {
+        let active = true;
+
+        async function restoreTheme() {
+            try {
+                const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+
+                if(active) {
+                    setIsDarkMode(savedTheme === 'dark');
+                }
+            }catch (error) {
+                console.error('테마 설정을 불러오지 못했어요.', error);
+            }finally {
+                if (active) {
+                    setIsThemeBusy(false);
+                }
+            }
+        }
+        restoreTheme();
+
+        return () => {
+            active = false;
+        }
+    }, []);
 
     /**
      * 할 일 저장 및 수정
@@ -403,6 +433,24 @@ export default function App() {
         }
     }
 
+    async function changeTheme(enabled: boolean) {
+        if(isThemeBusy) {
+            return;
+        }
+
+        setIsThemeBusy(true);
+
+        try {
+            const themeName = enabled ? 'dark' : 'light';
+            await AsyncStorage.setItem(THEME_STORAGE_KEY, themeName);
+            setIsDarkMode(enabled);
+        }catch (error) {
+            console.warn('테마 설정을 저장하지 못했어요.', error);
+        }finally {
+            setIsThemeBusy(false);
+        }
+    }
+
     const listHeader = (
         <View>
             <View style={styles.heading}>
@@ -412,7 +460,7 @@ export default function App() {
                 </View>
                 <View style={[styles.appearance, themedStyles.surface]}>
                     <Text style={[styles.controlLabel, themedStyles.mutedText]}>다크 모드</Text>
-                    <Switch accessibilityLabel="다크 모드" value={isDarkMode} onValueChange={setIsDarkMode}{...theme.switchColors}/>
+                    <Switch accessibilityLabel="다크 모드" value={isDarkMode} onValueChange={changeTheme} disabled={isThemeBusy}{...theme.switchColors}/>
                 </View>
             </View>
 
