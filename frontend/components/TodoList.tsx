@@ -21,10 +21,11 @@ type TodoListProps = {
     onToggleTodo: (todo: Todo) => void;     // 완료 변경 요청 함수
     onEditTodo: (todo: Todo) => void;       // 수정 요청 함수
     onDeleteTodo: (id: number) => void;     // 삭제 요청 함수
+    emptyMessage: string;                   //
 };
 
 // 할 일 목록을 그리는 컴포넌트
-export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo, onEditTodo, onDeleteTodo,}: TodoListProps) {
+export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo, onEditTodo, onDeleteTodo, emptyMessage}: TodoListProps) {
     const themedStyles = theme.styles;
 
     return (
@@ -38,7 +39,7 @@ export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo,
             // 할 일이 비어있을 때
             ListEmptyComponent={isReady ? (
                 <View style={[styles.emptyState, themedStyles.surface]}>
-                    <Text style={[styles.feedbackText, themedStyles.mutedText]}>이 날짜에 등록된 할 일이 없어요.</Text>
+                    <Text style={[styles.feedbackText, themedStyles.mutedText]}>{emptyMessage}</Text>
                 </View>
             ) : undefined}
             // 조회가 완료된 경우 할 일 목록 데이터

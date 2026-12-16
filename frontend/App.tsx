@@ -1,5 +1,5 @@
-import {useCallback, useEffect, useState} from "react";
-import { ActivityIndicator, Keyboard, Platform, Switch, Text, View } from 'react-native';
+import {useCallback, useEffect, useMemo, useState} from "react";
+import {ActivityIndicator, Keyboard, Platform, Switch, Text, TextInput, View} from 'react-native';
 import {StatusBar} from "expo-status-bar";
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import {syncTodoReminders} from './todoReminders';
@@ -62,9 +62,25 @@ export default function App() {
     const [reminderMessage, setReminderMessage] = useState('');
     // 알림 기능 활성화 중 여부 상태
     const [isEnablingReminders, setIsEnablingReminders] = useState(false);
+    // 검색어
+    const [searchText, setSearchText] = useState('');
+    // 검색어(소문자변환)
+    const keyword = searchText.trim().toLowerCase();
 
     const theme = isDarkMode ? appThemes.dark : appThemes.light;
     const themedStyles = theme.styles;
+
+    /**
+     * 할 일 목록을 검색하는 훅
+     *  - 계산한 배열을 기억
+     *  - todos나 keyword가 변경될 경우 다시 계산
+     */
+    const visibleTodos = useMemo(() => {
+        if(keyword === '') {
+            return todos;
+        }
+        return todos.filter((todo) => todo.title.toLowerCase().includes(keyword))
+    }, [todos, keyword])
 
     /**
      * 할 일 알림을 갱신하는 함수
@@ -452,6 +468,15 @@ export default function App() {
                     />
                 </>
             )}
+            {loadStatus === 'ready' && (
+                <TextInput
+                    value={searchText}
+                    onChangeText={setSearchText}
+                    placeholder="제목 검색"
+                    placeholderTextColor={theme.inputPlaceholderColor}
+                    style={[styles.titleInput, themedStyles.titleInput]}
+                />
+            )}
 
             <View style={styles.listHeading}>
                 <Text style={[styles.sectionTitle, themedStyles.text]}>할 일 목록</Text>
@@ -486,12 +511,13 @@ export default function App() {
             <TodoList
                 theme={theme}
                 header={listHeader}
-                todos={todos}
+                todos={visibleTodos}
                 isReady={loadStatus === 'ready'}
                 isSaving={isSaving}
                 onToggleTodo={toggleTodo}
                 onEditTodo={startEditing}
                 onDeleteTodo={deleteTodo}
+                emptyMessage={keyword === '' ? '이 날짜에 등록된 할 일이 없어요.' : '검색 결과가 없어요'}
             />
         </View>
     );
