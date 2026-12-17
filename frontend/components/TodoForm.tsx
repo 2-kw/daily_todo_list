@@ -92,7 +92,13 @@ export function TodoForm({theme, draftTitle, draftTime, pickerTime, isEditing, i
             {/* 조건부 렌더링*/}
             {isSaving && (<Text style={[styles.formStatus, themedStyles.mutedText]}>저장 중...</Text>)}
             {saveError !== '' && (<Text style={[styles.formStatus, themedStyles.errorText]}>{saveError}</Text>)}
-            {isEditing && (<ActionButton title="수정 취소" onPress={onCancelEdit} theme={theme} style={styles.inlineAction}/>)}
+            <ActionButton
+                title={isEditing ? '수정 취소' : '등록 취소'}
+                onPress={onCancelEdit}
+                disabled={isSaving}
+                theme={theme}
+                style={styles.inlineAction}
+            />
         </View>
     );
 }

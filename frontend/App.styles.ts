@@ -140,7 +140,7 @@ export const styles = StyleSheet.create({
         marginBottom: 16,
     },
     dateLabel: { fontSize: 13, fontWeight: '800', letterSpacing: 0.6, fontVariant: ['tabular-nums'] },
-    pageTitle: { fontSize: 37, lineHeight: 46, fontWeight: '800', letterSpacing: -1.5, marginTop: 2 },
+    pageTitle: { fontSize: 30, lineHeight: 46, fontWeight: '800', letterSpacing: -1.5, marginTop: 2 },
     appearance: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -252,4 +252,25 @@ export const styles = StyleSheet.create({
     todoAction: { minWidth: 44, paddingHorizontal: 5 },
     calendarCard: { padding: 10, borderRadius: 21, borderWidth: 1, overflow: 'hidden' },
     calendarArrow: { width: 28, fontSize: 28, lineHeight: 30, fontWeight: '700', textAlign: 'center' },
+    formOverlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+        backgroundColor: 'rgba(0, 0, 0, 0.42)',
+    },
+    formSheet: {
+        flexGrow: 0,
+        width: '100%',
+        maxWidth: 560,
+        maxHeight: '90%',
+        alignSelf: 'center',
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        overflow: 'hidden',
+    },
+    formSheetContent: {
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: 32,
+    },
+    formBackdrop: StyleSheet.absoluteFill,
 });

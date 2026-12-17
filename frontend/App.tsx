@@ -1,5 +1,15 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
-import {ActivityIndicator, Keyboard, Platform, Switch, Text, TextInput, View} from 'react-native';
+import {
+    ActivityIndicator,
+    Keyboard,
+    KeyboardAvoidingView,
+    Modal,
+    Platform, Pressable, ScrollView,
+    Switch,
+    Text,
+    TextInput,
+    View
+} from 'react-native';
 import {StatusBar} from "expo-status-bar";
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import {syncTodoReminders} from './todoReminders';
@@ -71,6 +81,8 @@ export default function App() {
     const keyword = searchText.trim().toLowerCase();
     // 테마 상태
     const [isThemeBusy, setIsThemeBusy] = useState(true);
+    // 하단 폼 열고 닫기 상태
+    const [isFormOpen, setIsFormOpen] = useState(false);
 
     const theme = isDarkMode ? appThemes.dark : appThemes.light;
     const themedStyles = theme.styles;
@@ -224,7 +236,7 @@ export default function App() {
                 });
             }
 
-            resetForm();
+            closeForm();
             // 할 일 추가 및 수정 후 할 일 알림 갱신
             refreshReminders();
         } catch {
@@ -331,6 +343,8 @@ export default function App() {
         setDraftTitle(todo.title);
         setDraftTime(todo.todoTime ?? null);
         setPickerTime(null);
+        setSaveError('');
+        setIsFormOpen(true);
     }
 
     /**
@@ -341,6 +355,25 @@ export default function App() {
         setDraftTitle('');
         setDraftTime(null);
         setPickerTime(null);
+    }
+
+    /**
+     * 폼이 열릴 때 입력 폼을 비우는 함수
+     */
+    function startCreating() {
+        resetForm();
+        setSaveError('');
+        setIsFormOpen(true);
+    }
+
+    /**
+     * 하단 폼 영역 닫기 함수
+     */
+    function closeForm() {
+        Keyboard.dismiss();
+        resetForm();
+        setSaveError('');
+        setIsFormOpen(false);
     }
 
     /**
@@ -457,7 +490,7 @@ export default function App() {
             <View style={styles.heading}>
                 <View style={styles.grow}>
                     <Text style={[styles.dateLabel, themedStyles.accentText]}>{selectedDate}</Text>
-                    <Text style={[styles.pageTitle, themedStyles.text]}>할 일</Text>
+                    <Text style={[styles.pageTitle, themedStyles.text]}>DAILY TODO</Text>
                 </View>
                 <View style={[styles.appearance, themedStyles.surface]}>
                     <Text style={[styles.controlLabel, themedStyles.mutedText]}>다크 모드</Text>
@@ -495,26 +528,8 @@ export default function App() {
                         </View>
                     </View>
 
-                    <TodoForm
-                        theme={theme}
-                        draftTitle={draftTitle}
-                        draftTime={draftTime}
-                        pickerTime={pickerTime}
-                        isEditing={isEditing}
-                        isSaving={isSaving}
-                        saveError={saveError}
-                        onChangeTodo={setDraftTitle}
-                        onOpenTimePicker={openTimePicker}
-                        onClearTime={() => setDraftTime(null)}
-                        onPickerChange={setPickerTime}
-                        onConfirmTime={(date) => {
-                            setDraftTime(formatLocalTime(date));
-                            setPickerTime(null);
-                        }}
-                        onCancelTime={() => setPickerTime(null)}
-                        onSave={saveTodo}
-                        onCancelEdit={resetForm}
-                    />
+                    <ActionButton title={"TODO 추가"} onPress={startCreating} theme={theme} disabled={isSaving} tone="primary"></ActionButton>
+
                 </>
             )}
             {loadStatus === 'ready' && (
@@ -568,6 +583,54 @@ export default function App() {
                 onDeleteTodo={deleteTodo}
                 emptyMessage={keyword === '' ? '이 날짜에 등록된 할 일이 없어요.' : '검색 결과가 없어요'}
             />
+            <Modal
+                visible={isFormOpen}
+                transparent
+                animationType="slide"
+                onRequestClose={() => {
+                    if(!isSaving) {
+                        closeForm();
+                    }
+                }}
+            >
+                {/*키보드가 올라와도 입력폼이 안보이는 것을 막아줌*/}
+                <KeyboardAvoidingView style={styles.formOverlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+                    {/*모달 외부 클릭 시 모달 닫힘*/}
+                    <Pressable
+                        style={styles.formBackdrop}
+                        accessibilityRole="button"
+                        accessibilityLabel="입력 폼 닫기"
+                        onPress={closeForm}
+                        disabled={isSaving}
+                    />
+                    <ScrollView
+                        style={[styles.formSheet, themedStyles.surface]}
+                        contentContainerStyle={styles.formSheetContent}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        <TodoForm
+                            theme={theme}
+                            draftTitle={draftTitle}
+                            draftTime={draftTime}
+                            pickerTime={pickerTime}
+                            isEditing={isEditing}
+                            isSaving={isSaving}
+                            saveError={saveError}
+                            onChangeTodo={setDraftTitle}
+                            onOpenTimePicker={openTimePicker}
+                            onClearTime={() => setDraftTime(null)}
+                            onPickerChange={setPickerTime}
+                            onConfirmTime={(date) => {
+                                setDraftTime(formatLocalTime(date));
+                                setPickerTime(null);
+                            }}
+                            onCancelTime={() => setPickerTime(null)}
+                            onSave={saveTodo}
+                            onCancelEdit={closeForm}
+                        />
+                    </ScrollView>
+                </KeyboardAvoidingView>
+            </Modal>
         </View>
     );
 }
