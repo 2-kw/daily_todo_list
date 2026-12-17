@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import project.dailytodo.dao.TodoMapper;
 import project.dailytodo.model.Todo;
+import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.model.command.CreateTodoCommand;
 import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 @Service
@@ -73,5 +75,17 @@ public class TodoService {
      */
     public List<Todo> findReminderTodos() {
         return todoMapper.findReminderTodos();
+    }
+
+    /**
+     * 월별 할 일 개수 조회
+     * @param month {@link YearMonth}
+     * @return {@link List<TodoDaySummary>}
+     */
+    public List<TodoDaySummary> findCalendarSummary(YearMonth month) {
+        LocalDate startDate = month.atDay(1);
+        LocalDate endDate = month.plusMonths(1).atDay(1);
+
+        return todoMapper.findCalendarSummary(startDate, endDate);
     }
 }

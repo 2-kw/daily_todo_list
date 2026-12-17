@@ -13,6 +13,12 @@
         <result property="todoTime" column="todo_time"/>
     </resultMap>
 
+    <resultMap id="todoDaySummaryMap" type="project.dailytodo.model.TodoDaySummary">
+        <id property="todoDate" column="todo_date"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="completedCount" column="completed_count"/>
+    </resultMap>
+
     <!-- 할 일 리스트 조회 -->
     <select id="findByDate"
             parameterType="java.time.LocalDate"
@@ -54,12 +60,24 @@
         WHERE id = #{id}
     </delete>
 
-    <!-- 할 일 알림용 todo 조회 -->
+    <!-- 할 일 알림용 할 일 조회 -->
     <select id="findReminderTodos" resultMap="todoResultMap">
         SELECT id, title, completed, todo_date, todo_time
         FROM todo
         WHERE completed = FALSE
         AND todo_time IS NOT NULL
         ORDER BY todo_date, todo_time, id
+    </select>
+
+    <!-- 월별 할 일 개수 조회 -->
+    <select id="findCalendarSummary" resultMap="todoDaySummaryMap">
+        SELECT todo_date,
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN completed THEN 1 ELSE 0 END) AS completed_count
+        FROM todo
+        WHERE todo_date >= #{startDate}
+        AND todo_date &lt; #{endDate}
+        GROUP BY todo_date
+        ORDER BY todo_date
     </select>
 </mapper>

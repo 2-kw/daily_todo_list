@@ -1,6 +1,7 @@
 package project.dailytodo.dao;
 
 import project.dailytodo.model.Todo;
+import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
 
@@ -48,4 +49,12 @@ public interface TodoMapper {
      * @return {@link List<Todo>}
      */
     List<Todo> findReminderTodos();
+
+    /**
+     * 월별 할 일 개수 조회
+     * @param startDate 조회 시작 날짜
+     * @param endDate 조회 종료 날짜
+     * @return {@link List<TodoDaySummary>}
+     */
+    List<TodoDaySummary> findCalendarSummary(LocalDate startDate, LocalDate endDate);
 }

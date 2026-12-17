@@ -10,9 +10,12 @@ import project.dailytodo.controller.request.CreateTodoRequest;
 import project.dailytodo.controller.request.UpdateTodoCompletionRequest;
 import project.dailytodo.controller.request.UpdateTodoRequest;
 import project.dailytodo.model.Todo;
+import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.service.TodoService;
 
+import java.lang.annotation.Retention;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 
 @RestController
@@ -95,5 +98,15 @@ public class TodoController {
     @GetMapping("/reminders")
     public List<Todo> findReminderTodos() {
         return todoService.findReminderTodos();
+    }
+
+    /**
+     * 월별 할 일 개수 조회
+     * @param month {@link YearMonth}
+     * @return {@link List<TodoDaySummary>}
+     */
+    @GetMapping("/calendar-summary")
+    public List<TodoDaySummary> findCalendarSummary(@RequestParam("month") YearMonth month) {
+        return todoService.findCalendarSummary(month);
     }
 }

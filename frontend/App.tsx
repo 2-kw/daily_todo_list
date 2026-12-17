@@ -381,6 +381,7 @@ export default function App() {
                     selectDate(day.dateString);
                     setScreen('list');
                 }}
+                apiBaseUrl={API_BASE_URL}
             />
         );
     }

@@ -105,6 +105,10 @@ function createTheme(colors: Palette, mode: 'light' | 'dark') {
         },
         inputPlaceholderColor: colors.muted,
         activityIndicatorColor: colors.accent,
+        calendarDotColors: {
+            pending: colors.accent,
+            completed: colors.success,
+        },
     };
 }
 
