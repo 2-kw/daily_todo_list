@@ -80,4 +80,14 @@
         GROUP BY todo_date
         ORDER BY todo_date
     </select>
+
+    <!-- 할 일 연기 -->
+    <update id="postponeTodo"
+            parameterType="project.dailytodo.model.command.PostponeTodoCommand">
+        UPDATE todo
+        SET todo_date = #{todoDate}
+        WHERE id = #{id}
+        AND completed = FALSE
+        AND todo_date &lt;= #{todoDate}
+    </update>
 </mapper>

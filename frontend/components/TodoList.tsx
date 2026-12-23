@@ -21,11 +21,13 @@ type TodoListProps = {
     onToggleTodo: (todo: Todo) => void;     // 완료 변경 요청 함수
     onEditTodo: (todo: Todo) => void;       // 수정 요청 함수
     onDeleteTodo: (id: number) => void;     // 삭제 요청 함수
-    emptyMessage: string;                   //
+    emptyMessage: string;                   // 목록이 비어있을 때 표시할 메시지
+    canPostpone: boolean;                   // 할 일을 내일로 미루는 기능 사용 가능 여부
+    onPostponeTodo: (todo:Todo) => void;    // 할 일을 내일로 미루는 요청 함수
 };
 
 // 할 일 목록을 그리는 컴포넌트
-export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo, onEditTodo, onDeleteTodo, emptyMessage}: TodoListProps) {
+export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo, onEditTodo, onDeleteTodo, emptyMessage, canPostpone, onPostponeTodo}: TodoListProps) {
     const themedStyles = theme.styles;
 
     return (
@@ -71,6 +73,9 @@ export function TodoList({theme, header, todos, isReady, isSaving, onToggleTodo,
                             </Text>
                         </View>
                     </Pressable>
+                    {canPostpone && !item.completed && (
+                        <ActionButton title="미루기" onPress={() => onPostponeTodo(item)} theme={theme} disabled={isSaving} style={styles.todoAction}/>
+                    )}
                     <ActionButton title="수정" onPress={() => onEditTodo(item)} theme={theme} style={styles.todoAction}/>
                     <ActionButton title="삭제" onPress={() => onDeleteTodo(item.id)} theme={theme} tone="danger" style={styles.todoAction}/>
                 </View>

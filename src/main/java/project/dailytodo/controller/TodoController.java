@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import project.dailytodo.controller.request.CreateTodoRequest;
+import project.dailytodo.controller.request.PostponeTodoRequest;
 import project.dailytodo.controller.request.UpdateTodoCompletionRequest;
 import project.dailytodo.controller.request.UpdateTodoRequest;
 import project.dailytodo.model.Todo;
@@ -108,5 +109,23 @@ public class TodoController {
     @GetMapping("/calendar-summary")
     public List<TodoDaySummary> findCalendarSummary(@RequestParam("month") YearMonth month) {
         return todoService.findCalendarSummary(month);
+    }
+
+    /**
+     * 할 일 연기하기
+     * @param id 연기할 할 일 id
+     * @param request {@link PostponeTodoRequest}
+     * @return {@link ResponseEntity<Void>}
+     */
+    @PatchMapping("/{id}/date")
+    public ResponseEntity<Void> postponeTodo(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody PostponeTodoRequest request
+    ) {
+        if (!todoService.postponeTodo(request.toCommand(id))) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
+        return ResponseEntity.noContent().build();
     }
 }

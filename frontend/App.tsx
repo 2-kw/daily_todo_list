@@ -33,6 +33,12 @@ function formatLocalDate(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
+function getTomorrowDate(): string {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return formatLocalDate(tomorrow);
+}
+
 function formatLocalTime(date: Date): string {
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
@@ -276,7 +282,7 @@ export default function App() {
                 throw new Error(`HTTP ${response.status}`);
             }
 
-            // 변경된 할 일의 완료여부를 반영하고 반영된 todo 목록을 return
+            // 변경된 할 일의 완료여부를 반영하고 반영된 할 일 목록을 return
             setTodos((currentTodos) => {
                 return currentTodos.map((currentTodo) => {
                     if(currentTodo.id === todo.id) {
@@ -328,6 +334,39 @@ export default function App() {
             refreshReminders();
         } catch {
             setSaveError('할 일의 삭제 결과를 확인하지 못했어요.');
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    /**
+     * 할 일 내일로 미루기
+     */
+    async function postponeTodo(todo: Todo) {
+        const todoDate = getTomorrowDate();
+
+        if(isSaving || todo.completed || selectedDate >= todoDate) {
+            return;
+        }
+
+        setSaveError('');
+        setIsSaving(true);
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/api/todos/${todo.id}/date`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ todoDate }),
+            });
+
+            if(!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            setTodos((currentTodos) =>currentTodos.filter((item) => item.id !== todo.id));
+            refreshReminders();
+        } catch {
+            setSaveError('할 일을 내일로 미루지 못했어요.');
         } finally {
             setIsSaving(false);
         }
@@ -544,6 +583,9 @@ export default function App() {
 
             <View style={styles.listHeading}>
                 <Text style={[styles.sectionTitle, themedStyles.text]}>할 일 목록</Text>
+                {!isFormOpen && saveError !== '' && (
+                    <Text style={[styles.formStatus, themedStyles.errorText]}>{saveError}</Text>
+                )}
                 <ActionButton title="할 일 알림 켜기" onPress={enableTodoReminders} disabled={isEnablingReminders} theme={theme} tone="accent"/>
             </View>
             {reminderMessage !== '' && (
@@ -582,6 +624,8 @@ export default function App() {
                 onEditTodo={startEditing}
                 onDeleteTodo={deleteTodo}
                 emptyMessage={keyword === '' ? '이 날짜에 등록된 할 일이 없어요.' : '검색 결과가 없어요'}
+                canPostpone={selectedDate < getTomorrowDate()}
+                onPostponeTodo={postponeTodo}
             />
             <Modal
                 visible={isFormOpen}

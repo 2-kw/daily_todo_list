@@ -6,6 +6,7 @@ import project.dailytodo.dao.TodoMapper;
 import project.dailytodo.model.Todo;
 import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.model.command.CreateTodoCommand;
+import project.dailytodo.model.command.PostponeTodoCommand;
 import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
 
@@ -87,5 +88,14 @@ public class TodoService {
         LocalDate endDate = month.plusMonths(1).atDay(1);
 
         return todoMapper.findCalendarSummary(startDate, endDate);
+    }
+
+    /**
+     * 할 일 연기하기
+     * @param command {@link PostponeTodoCommand}
+     * @return 영향받은 행의 수
+     */
+    public boolean postponeTodo(PostponeTodoCommand command) {
+        return todoMapper.postponeTodo(command) > 0;
     }
 }
