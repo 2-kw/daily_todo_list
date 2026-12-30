@@ -1,18 +1,19 @@
 package project.dailytodo.service;
 
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+
+import lombok.RequiredArgsConstructor;
 import project.dailytodo.dao.TodoMapper;
 import project.dailytodo.model.Todo;
 import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.model.command.CreateTodoCommand;
 import project.dailytodo.model.command.PostponeTodoCommand;
-import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
-
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.List;
+import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 
 @Service
 @RequiredArgsConstructor
@@ -35,17 +36,17 @@ public class TodoService {
      */
     public Todo create(CreateTodoCommand command) {
         Todo todo = new Todo();
-        todo.setTitle(command.getTitle());
+        todo.setTitle(command.title());
         todo.setCompleted(false);
-        todo.setTodoDate(command.getTodoDate());
-        todo.setTodoTime(command.getTodoTime());
+        todo.setTodoDate(command.todoDate());
+        todo.setTodoTime(command.todoTime());
 
-        todoMapper.insert(todo);
+        todoMapper.insertTodo(todo);
         return todo;
     }
 
     /**
-     * 완료 상태 업데이트
+     * 완료 상태 업데이트`
      * @param command {@link UpdateTodoCompletionCommand}
      * @return {성공:true, 실패:false}
      */
@@ -68,14 +69,6 @@ public class TodoService {
      */
     public void deleteById(Long id) {
         todoMapper.deleteById(id);
-    }
-
-    /**
-     * 할 일 알림용 할 일 조회
-     * @return {@link List<Todo>}
-     */
-    public List<Todo> findReminderTodos() {
-        return todoMapper.findReminderTodos();
     }
 
     /**

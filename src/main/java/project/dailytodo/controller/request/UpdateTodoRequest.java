@@ -1,12 +1,12 @@
 package project.dailytodo.controller.request;
 
+import java.time.LocalTime;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import project.dailytodo.model.command.UpdateTodoCommand;
-
-import java.time.LocalTime;
 
 @Getter
 @Setter

@@ -1,14 +1,13 @@
 package project.dailytodo.dao;
 
-import org.springframework.web.bind.annotation.PostMapping;
+import java.time.LocalDate;
+import java.util.List;
+
 import project.dailytodo.model.Todo;
 import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.model.command.PostponeTodoCommand;
-import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
-
-import java.time.LocalDate;
-import java.util.List;
+import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 
 public interface TodoMapper {
     /**
@@ -20,10 +19,10 @@ public interface TodoMapper {
 
     /**
      * 할 일 추가
+     *
      * @param todo 추가할 할 일
-     * @return 성공:true, 실패:false
      */
-    int insert(Todo todo);
+    void insertTodo(Todo todo);
 
     /**
      * 할 일 완료 여부 수정
@@ -45,12 +44,6 @@ public interface TodoMapper {
      * @param id 삭제할 todo id
      */
     void deleteById(Long id);
-
-    /**
-     * 할 일 알림용 할 일 조회
-     * @return {@link List<Todo>}
-     */
-    List<Todo> findReminderTodos();
 
     /**
      * 월별 할 일 개수 조회
