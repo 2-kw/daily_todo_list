@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.Setter;
 import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 
+/**
+ * 할 일 완료 여부 업데이트 요청
+ */
 @Getter
 @Setter
 public class UpdateTodoCompletionRequest {

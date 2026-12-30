@@ -1,13 +1,17 @@
 package project.dailytodo.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/**
+ * 할 일
+ */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,6 +35,5 @@ public class Todo {
     /**
      * 할 일 생성시간
      */
-    @JsonFormat(pattern = "HH:mm")
     private LocalTime todoTime;
 }

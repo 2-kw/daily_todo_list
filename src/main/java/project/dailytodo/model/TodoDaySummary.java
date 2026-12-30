@@ -1,11 +1,14 @@
 package project.dailytodo.model;
 
+import java.time.LocalDate;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
-
+/**
+ * 할 일 일자별 요약
+ */
 @Getter
 @Setter
 @NoArgsConstructor

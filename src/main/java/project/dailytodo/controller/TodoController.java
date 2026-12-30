@@ -1,24 +1,39 @@
 package project.dailytodo.controller;
 
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import project.dailytodo.controller.request.CreateTodoRequest;
 import project.dailytodo.controller.request.PostponeTodoRequest;
 import project.dailytodo.controller.request.UpdateTodoCompletionRequest;
 import project.dailytodo.controller.request.UpdateTodoRequest;
+import project.dailytodo.controller.response.FindCalendarSummaryResponse;
+import project.dailytodo.controller.response.TodoResponse;
 import project.dailytodo.model.Todo;
 import project.dailytodo.model.TodoDaySummary;
 import project.dailytodo.service.TodoService;
 
-import java.lang.annotation.Retention;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.List;
-
+/**
+ * 할 일 컨트롤러
+ */
 @RestController
 @RequestMapping("/api/todos")
 @RequiredArgsConstructor
@@ -28,22 +43,26 @@ public class TodoController {
     /**
      * 날짜별 할 일 조회
      * @param date 조회 날짜
-     * @return {@link List<Todo>}
+     * @return {@link List<TodoResponse>}
      */
     @GetMapping
-    public List<Todo> findByDate(@RequestParam("date") @DateTimeFormat(iso= DateTimeFormat.ISO.DATE) LocalDate date) {
-        return todoService.findByDate(date);
+    public List<TodoResponse> findByDate(@RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return todoService.findByDate(date)
+            .stream()
+            .map(TodoResponse::fromModel)
+            .collect(Collectors.toList());
     }
 
     /**
      * 할 일 생성
      * @param request {@link CreateTodoRequest}
-     * @return {@link Todo}
+     * @return {@link TodoResponse}
      */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Todo create(@Valid @RequestBody CreateTodoRequest request) {
-        return todoService.create(request.toCommand());
+    public TodoResponse create(@Valid @RequestBody CreateTodoRequest request) {
+        Todo createdTodo = todoService.create(request.toCommand());
+        return TodoResponse.fromModel(createdTodo);
     }
 
     /**
@@ -93,22 +112,16 @@ public class TodoController {
     }
 
     /**
-     * 알림이 필요한 할 일 목록 조회
-     * @return {@link List<Todo>}
-     */
-    @GetMapping("/reminders")
-    public List<Todo> findReminderTodos() {
-        return todoService.findReminderTodos();
-    }
-
-    /**
      * 월별 할 일 개수 조회
      * @param month {@link YearMonth}
-     * @return {@link List<TodoDaySummary>}
+     * @return {@link List<FindCalendarSummaryResponse>}
      */
     @GetMapping("/calendar-summary")
-    public List<TodoDaySummary> findCalendarSummary(@RequestParam("month") YearMonth month) {
-        return todoService.findCalendarSummary(month);
+    public List<FindCalendarSummaryResponse> findCalendarSummary(@RequestParam("month") YearMonth month) {
+        return todoService.findCalendarSummary(month)
+            .stream()
+            .map(FindCalendarSummaryResponse::fromModel)
+            .collect(Collectors.toList());
     }
 
     /**

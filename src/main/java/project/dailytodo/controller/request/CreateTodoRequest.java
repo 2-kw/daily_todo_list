@@ -1,5 +1,8 @@
 package project.dailytodo.controller.request;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -7,9 +10,9 @@ import lombok.Getter;
 import lombok.Setter;
 import project.dailytodo.model.command.CreateTodoCommand;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-
+/**
+ * 할 일 생성 요청
+ */
 @Getter
 @Setter
 public class CreateTodoRequest {

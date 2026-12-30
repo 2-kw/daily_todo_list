@@ -1,6 +1,6 @@
 package project.dailytodo.controller.request;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,13 +8,16 @@ import project.dailytodo.model.command.UpdateTodoCommand;
 
 import java.time.LocalTime;
 
+/**
+ * 할 일 수정 요청
+ */
 @Getter
 @Setter
 public class UpdateTodoRequest {
     /**
      * 할 일 제목
      */
-    @NotNull
+    @NotBlank
     @Size(max = 200)
     private String title;
     /**
