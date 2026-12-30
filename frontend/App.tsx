@@ -1,21 +1,16 @@
-import {dark, light} from "./src/styles/appStyles";
-import {useEffect, useState} from "react";
+import {useState} from "react";
 import TodoScreen from "./src/screens/TodoScreen";
 import CalendarScreen from "./src/screens/CalendarScreen";
 import {getToday, moveDate} from "./src/utils/DateUtils";
 import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import {StatusBar} from "expo-status-bar";
+import {ThemeProvider, useTheme} from "./src/context/ThemeContext";
 
 // 화면 타입
 type Screen = 'todoScreen' | 'calendarScreen';
-// 저장소 key 정의
-const THEME_STORAGE_KEY = 'daily-todo-prac.theme';
 
 export default function App() {
-  // 다크 테마 상태 관리
-  const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
-  const styles = isDarkTheme ? dark : light;
+  const {isDarkTheme, styles} = useTheme();
   // 현재 화면을 표시(할 일 목록, 달력)
   const [currentScreen, setCurrentScreen] = useState<Screen>('todoScreen');
   // getToday 지연 초기화
@@ -36,40 +31,18 @@ export default function App() {
       }
   }
 
-  // 초기 화면 진입 시 저장소에 설정되어 있는 테마 불러오기
-  useEffect(() => {
-      const getThemeFromAsyncStorage = async () => {
-          const savedTheme = await AsyncStorage.getItem(THEME_STORAGE_KEY);
-          setIsDarkTheme(savedTheme === 'dark');
-      }
-      getThemeFromAsyncStorage();
-  }, [])
-
-  // 테마 변경
-  const changeTheme = async (enabled: boolean) => {
-      const themeName = enabled ? 'dark' : 'light';
-      // AsyncStorage에 저장
-      await AsyncStorage.setItem(THEME_STORAGE_KEY, themeName);
-      // 테마 적용
-      setIsDarkTheme(enabled);
-  }
-
   return (
     <SafeAreaProvider>
         <StatusBar style={isDarkTheme ? 'light' : 'dark'} />
         <SafeAreaView style={styles.safeArea}>
             {currentScreen === 'todoScreen' ? (
                 <TodoScreen
-                    styles={styles}
-                    isDarkTheme={isDarkTheme}
-                    onChangeTheme={changeTheme}
                     selectedDate={selectedDate}
                     onChangeDate={changeDate}
                     onOpenCalendar={() => changeScreen('calendarScreen')}
                 />
             ) : (
                 <CalendarScreen
-                    styles={styles}
                     selectedDate={selectedDate}
                     onChangeDate={(date) => {
                         changeDate(date);

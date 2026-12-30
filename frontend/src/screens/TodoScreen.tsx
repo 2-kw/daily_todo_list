@@ -1,4 +1,3 @@
-import {ScreenStyles} from "../styles/appStyles";
 import {Text, View} from "react-native";
 import TodoHeader from "../component/todo/TodoHeader";
 import DateNavigator from "../component/todo/DateNavigator";
@@ -10,17 +9,15 @@ import {Todo} from "../types/Todo";
 import {createTodo, deleteTodoById, getTodos, postponeTodo, updateCompletion, updateTodo} from "../api/todoApi";
 import TodoCreateButton from "../component/todo/TodoCreateButton";
 import {formatDate} from "../utils/DateUtils";
+import {useTheme} from "../context/ThemeContext";
 
 type ScreenProps = {
-    styles: ScreenStyles;
-    isDarkTheme: boolean;
-    onChangeTheme: (enabled: boolean) => void;
     selectedDate: string;
     onChangeDate: (value: -1 | 1 | string) => void;
     onOpenCalendar: () => void;
 };
 
-export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selectedDate, onChangeDate, onOpenCalendar}: ScreenProps) {
+export default function TodoScreen({selectedDate, onChangeDate, onOpenCalendar}: ScreenProps) {
 
     // 할 일 목록 상태 관리
     const [todos, setTodos] = useState<Todo[]>([]);
@@ -41,6 +38,8 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     const completedCount = todos.filter(todo => todo.completed).length;
     // 달성률
     const completedRate = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+
+    const {styles} = useTheme();
 
     // 할 일 목록 렌더링 시점 관리
     useEffect(() => {
@@ -153,30 +152,21 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     }
   return (
       <View style={styles.screen}>
-        <TodoHeader
-            styles={styles}
-            isDarkMode={isDarkTheme}
-            onChangeTheme={onChangeTheme}
-            selectedDate={selectedDate}
-        />
+        <TodoHeader selectedDate={selectedDate}/>
         <DateNavigator
-            styles={styles}
             onChangeDate={onChangeDate}
             onOpenCalendar={onOpenCalendar}
         />
         <ProgressCard
-            styles={styles}
             totalCount={totalCount}
             completedCount={completedCount}
             completedRate={completedRate}
         />
         <TodoCreateButton
-            styles={styles}
             onOpenCreateModal={openCreateModal}
         />
         {actionError && <Text style={styles.error}>{actionError}</Text>}
         <TodoFormModal
-            styles={styles}
             visible={isModalOpen}
             editingTodo={editingTodo}
             onClose={closeModal}
@@ -193,7 +183,6 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
 
           {loadStatus === 'ready' && (
               <TodoListSection
-                  styles={styles}
                   todos={todos}
                   onEdit={openEditModal}
                   onUpdateCompletion={updateTodoCompletion}

@@ -1,4 +1,3 @@
-import {type ScreenStyles} from "../../styles/appStyles";
 import {Keyboard, KeyboardAvoidingView, Modal, Platform, Text, TextInput, View} from "react-native";
 import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
 import {ActionButton} from "../../common/ActionButton";
@@ -6,9 +5,9 @@ import {Todo} from "../../types/Todo";
 import {useEffect, useState} from "react";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {formatTime} from "../../utils/DateUtils";
+import {useTheme} from "../../context/ThemeContext";
 
 type TodoFormModalProps = {
-    styles: ScreenStyles;
     visible: boolean;
     editingTodo: Todo | null;
     onClose: () => void;
@@ -17,7 +16,7 @@ type TodoFormModalProps = {
 }
 
 // 할 일 생성 및 수정 모달
-export default function TodoFormModal({styles, visible, editingTodo, onClose, onSaveTodo, formError}: TodoFormModalProps) {
+export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo, formError}: TodoFormModalProps) {
     // 이미 등록된 할 일의 제목
     const [editingTitle, setEditingTitle] = useState<string>('');
     // 이미 등록된 할 일의 시간
@@ -26,6 +25,8 @@ export default function TodoFormModal({styles, visible, editingTodo, onClose, on
     const [pickerTime, setPickerTime] = useState<Date | null>(null);
     // 제목이 빈값인지 여부 확인
     const isValidTitle = editingTitle.trim().length> 0;
+
+    const {styles} = useTheme();
 
     // 모달이 열리거나 수정 대상이 변경될 때 입력값 초기화
     useEffect(() => {

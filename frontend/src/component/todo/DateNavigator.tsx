@@ -1,16 +1,18 @@
-import {type ScreenStyles} from "../../styles/appStyles";
 import {View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 import {getToday} from "../../utils/DateUtils";
+import {useTheme} from "../../context/ThemeContext";
 
 type NavigatorButtonProps = {
-    styles: ScreenStyles;
     onChangeDate: (value: -1 | 1 | string) => void;
     onOpenCalendar: () => void;
 }
 
 // 날짜 이동 버튼
-export default function DateNavigator({styles, onChangeDate, onOpenCalendar}: NavigatorButtonProps) {
+export default function DateNavigator({onChangeDate, onOpenCalendar}: NavigatorButtonProps) {
+
+  const {styles} = useTheme();
+
   return (
     <View style={styles.navigation}>
         <ActionButton style={styles.buttons.date}

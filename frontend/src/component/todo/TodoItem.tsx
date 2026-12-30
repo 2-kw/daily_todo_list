@@ -1,11 +1,10 @@
-import {type ScreenStyles} from "../../styles/appStyles";
 import {Text, View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 import {Todo} from "../../types/Todo";
 import {Checkbox} from "expo-checkbox";
+import {useTheme} from "../../context/ThemeContext";
 
 type TodoItemProps = {
-    styles: ScreenStyles;
     todo: Todo;
     onEdit: (todo: Todo) => void;
     onUpdateCompletion: (todoId: number, completed: boolean) => void;
@@ -14,7 +13,9 @@ type TodoItemProps = {
 }
 
 // 할 일 아이템
-export default function TodoItem({styles, todo, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoItemProps) {
+export default function TodoItem({todo, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoItemProps) {
+
+    const {styles} = useTheme();
 
     return (
         <View style={styles.card}>

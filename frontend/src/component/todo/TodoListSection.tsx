@@ -1,12 +1,11 @@
-import {type ScreenStyles} from "../../styles/appStyles";
 import {FlatList, Text, View} from "react-native";
 import TodoItem from "./TodoItem";
 import TodoSearchInput from "./TodoSearchInput";
 import {Todo} from "../../types/Todo";
 import {useState} from "react";
+import {useTheme} from "../../context/ThemeContext";
 
 type TodoListSectionProps = {
-    styles: ScreenStyles;
     todos: Todo[];
     onEdit: (todo: Todo) => void;
     onUpdateCompletion: (todoId: number, completed: boolean) => void;
@@ -15,7 +14,7 @@ type TodoListSectionProps = {
 }
 
 // 할 일 목록 섹션
-export default function TodoListSection({styles, todos, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoListSectionProps) {
+export default function TodoListSection({todos, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoListSectionProps) {
     // 검색어 상태 관리
     const [searchText, setSearchText] = useState<string>('');
     // 검색어 키워드(공백 제거, 소문자 변환)
@@ -24,9 +23,11 @@ export default function TodoListSection({styles, todos, onEdit, onUpdateCompleti
     // 검색어에 해당하는 할 일 목록
     const searchedTodos = todos.filter((todo) => todo.title.toLocaleLowerCase().includes(keyword))
 
+    const {styles} = useTheme();
+
     return (
         <View style={styles.list}>
-            <TodoSearchInput styles={styles}
+            <TodoSearchInput
                 searchText={searchText}
                 onChangeSearchText={setSearchText}
             />
@@ -37,7 +38,6 @@ export default function TodoListSection({styles, todos, onEdit, onUpdateCompleti
                     keyExtractor={(item) => item.id.toString()}
                     renderItem={({item}) =>
                         <TodoItem
-                            styles={styles}
                             todo={item}
                             onEdit={onEdit}
                             onUpdateCompletion={onUpdateCompletion}

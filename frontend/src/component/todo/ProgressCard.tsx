@@ -1,15 +1,17 @@
-import {type ScreenStyles} from "../../styles/appStyles";
 import {Text, View} from "react-native";
+import {useTheme} from "../../context/ThemeContext";
 
 type ProgressCardProps = {
-    styles: ScreenStyles;
     totalCount: number;
     completedCount: number;
     completedRate: number;
 };
 
 // 달성률 카드
-export default function ProgressCard({styles, completedRate, totalCount, completedCount}: ProgressCardProps) {
+export default function ProgressCard({completedRate, totalCount, completedCount}: ProgressCardProps) {
+
+  const {styles} = useTheme();
+
   return (
       <View style={styles.progress}>
           <Text style={styles.progressLabel}>달성률</Text>
