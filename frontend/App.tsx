@@ -22,15 +22,10 @@ export default function App() {
   // 리액트가 상태를 초기화할 때 함수를 호출
   const [selectedDate, setSelectedDate] = useState<string>(getToday);
 
-  // 달력 화면 전환
-  const openCalendar = () => {
-      setCurrentScreen("calendarScreen");
-  };
-
-  // 할 일 목록 화면 전환
-  const openTodo = () => {
-      setCurrentScreen("todoScreen");
-  };
+  // 화면 전환
+  const changeScreen = (screen: Screen) => {
+    setCurrentScreen(screen);
+  }
 
   // 이전 날짜 이동
   const goToPreviousDay = () => {
@@ -50,7 +45,7 @@ export default function App() {
   // 선택한 날짜 이동
   const handleSelectedDate = (date: string) => {
       setSelectedDate(date);
-      openTodo();
+      changeScreen('todoScreen');
   }
 
   // 초기 화면 진입 시 저장소에 설정되어 있는 테마 불러오기
@@ -84,14 +79,14 @@ export default function App() {
                     onGoToPreviousDay={goToPreviousDay}
                     onGoToNextDay={goToNextDay}
                     onGoToToday={goToToday}
-                    onOpenCalendar={openCalendar}
+                    onOpenCalendar={() => changeScreen('calendarScreen')}
                 />
             ) : (
                 <CalendarScreen
                     styles={styles}
                     selectedDate={selectedDate}
                     onHandleSelectedDate={handleSelectedDate}
-                    onOpenTodo={openTodo}
+                    onOpenTodo={() => changeScreen('todoScreen')}
                 />
             )}
         </SafeAreaView>
