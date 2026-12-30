@@ -27,25 +27,13 @@ export default function App() {
     setCurrentScreen(screen);
   }
 
-  // 이전 날짜 이동
-  const goToPreviousDay = () => {
-      setSelectedDate(prevDate => moveDate(prevDate, -1));
-  }
-
-  // 다음 날짜 이동
-  const goToNextDay = () => {
-      setSelectedDate(prevDate => moveDate(prevDate, 1));
-  }
-
-  // 오늘 날짜 이동
-  const goToToday = () => {
-      setSelectedDate(getToday);
-  }
-
-  // 선택한 날짜 이동
-  const handleSelectedDate = (date: string) => {
-      setSelectedDate(date);
-      changeScreen('todoScreen');
+  // 날짜 이동
+  const changeDate = (value: -1 | 1 | string) => {
+      if(typeof value === 'number') {
+          setSelectedDate(prevDate => moveDate(prevDate, value));
+      } else {
+          setSelectedDate(value);
+      }
   }
 
   // 초기 화면 진입 시 저장소에 설정되어 있는 테마 불러오기
@@ -76,16 +64,17 @@ export default function App() {
                     isDarkTheme={isDarkTheme}
                     onChangeTheme={changeTheme}
                     selectedDate={selectedDate}
-                    onGoToPreviousDay={goToPreviousDay}
-                    onGoToNextDay={goToNextDay}
-                    onGoToToday={goToToday}
+                    onChangeDate={changeDate}
                     onOpenCalendar={() => changeScreen('calendarScreen')}
                 />
             ) : (
                 <CalendarScreen
                     styles={styles}
                     selectedDate={selectedDate}
-                    onHandleSelectedDate={handleSelectedDate}
+                    onChangeDate={(date) => {
+                        changeDate(date);
+                        changeScreen('todoScreen');
+                    }}
                     onOpenTodo={() => changeScreen('todoScreen')}
                 />
             )}

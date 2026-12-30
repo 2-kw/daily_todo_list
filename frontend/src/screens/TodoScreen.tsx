@@ -16,13 +16,11 @@ type ScreenProps = {
     isDarkTheme: boolean;
     onChangeTheme: (enabled: boolean) => void;
     selectedDate: string;
-    onGoToPreviousDay: () => void;
-    onGoToNextDay: () => void;
-    onGoToToday: () => void;
+    onChangeDate: (value: -1 | 1 | string) => void;
     onOpenCalendar: () => void;
 };
 
-export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selectedDate, onGoToPreviousDay, onGoToNextDay, onGoToToday, onOpenCalendar}: ScreenProps) {
+export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selectedDate, onChangeDate, onOpenCalendar}: ScreenProps) {
 
     // 할 일 목록 상태 관리
     const [todos, setTodos] = useState<Todo[]>([]);
@@ -163,9 +161,7 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
         />
         <DateNavigator
             styles={styles}
-            onGoToPreviousDay={onGoToPreviousDay}
-            onGoToNextDay={onGoToNextDay}
-            onGoToToday={onGoToToday}
+            onChangeDate={onChangeDate}
             onOpenCalendar={onOpenCalendar}
         />
         <ProgressCard

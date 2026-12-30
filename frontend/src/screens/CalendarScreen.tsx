@@ -9,11 +9,11 @@ import {findCalendarSummary} from "../api/todoApi";
 type CalendarScreenProps = {
     styles: ScreenStyles;
     selectedDate: string;
-    onHandleSelectedDate: (date: string) => void;
+    onChangeDate: (date: string) => void;
     onOpenTodo: () => void;
 }
 
-export default function CalendarScreen({styles, selectedDate, onHandleSelectedDate, onOpenTodo}: CalendarScreenProps) {
+export default function CalendarScreen({styles, selectedDate, onChangeDate, onOpenTodo}: CalendarScreenProps) {
     // 현재 선택된 달의 상태를 관리
     const [visibleMonth, setVisibleMonth] = useState<string>(selectedDate.slice(0, 7));
     // 현재 선택된 달의 일정 요약을 관리
@@ -48,7 +48,7 @@ export default function CalendarScreen({styles, selectedDate, onHandleSelectedDa
           styles={styles}
           selectedDate={selectedDate}
           calendarSummary={calendarSummary}
-          onHandleSelectedDate={onHandleSelectedDate}
+          onChangeDate={onChangeDate}
           onChangeMonth={setVisibleMonth}
       />
     </View>
