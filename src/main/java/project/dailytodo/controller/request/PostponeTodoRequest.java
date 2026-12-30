@@ -7,6 +7,9 @@ import lombok.Getter;
 import lombok.Setter;
 import project.dailytodo.model.command.PostponeTodoCommand;
 
+/**
+ * 할 일 연기 요청
+ */
 @Getter
 @Setter
 public class PostponeTodoRequest {

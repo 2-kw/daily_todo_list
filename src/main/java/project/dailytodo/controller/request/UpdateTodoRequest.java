@@ -8,6 +8,9 @@ import project.dailytodo.model.command.UpdateTodoCommand;
 
 import java.time.LocalTime;
 
+/**
+ * 할 일 수정 요청
+ */
 @Getter
 @Setter
 public class UpdateTodoRequest {

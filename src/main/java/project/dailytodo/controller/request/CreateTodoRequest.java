@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.Setter;
 import project.dailytodo.model.command.CreateTodoCommand;
 
+/**
+ * 할 일 생성 요청
+ */
 @Getter
 @Setter
 public class CreateTodoRequest {

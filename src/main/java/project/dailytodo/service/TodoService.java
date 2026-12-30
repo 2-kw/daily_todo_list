@@ -16,6 +16,9 @@ import project.dailytodo.model.command.PostponeTodoCommand;
 import project.dailytodo.model.command.UpdateTodoCommand;
 import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 
+/**
+ * 할 일 서비스
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

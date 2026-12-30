@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * 할 일 일자별 요약
+ */
 @Getter
 @Setter
 @NoArgsConstructor
