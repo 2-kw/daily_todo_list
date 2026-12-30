@@ -7,6 +7,7 @@ import java.time.YearMonth;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import project.dailytodo.dao.TodoMapper;
 import project.dailytodo.model.Todo;
 import project.dailytodo.model.TodoDaySummary;
@@ -17,6 +18,7 @@ import project.dailytodo.model.command.UpdateTodoCompletionCommand;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class TodoService {
     private final TodoMapper todoMapper;
 
@@ -34,6 +36,7 @@ public class TodoService {
      * @param command {@link CreateTodoCommand}
      * @return {@link Todo}
      */
+    @Transactional
     public Todo create(CreateTodoCommand command) {
         Todo todo = new Todo();
         todo.setTitle(command.title());
@@ -46,10 +49,11 @@ public class TodoService {
     }
 
     /**
-     * 완료 상태 업데이트`
+     * 완료 상태 업데이트
      * @param command {@link UpdateTodoCompletionCommand}
      * @return {성공:true, 실패:false}
      */
+    @Transactional
     public boolean updateCompleted(UpdateTodoCompletionCommand command) {
         return todoMapper.updateCompleted(command) > 0;
     }
@@ -59,6 +63,7 @@ public class TodoService {
      * @param command {@link UpdateTodoCommand}
      * @return {성공:true, 실패:false}
      */
+    @Transactional
     public boolean updateTodo(UpdateTodoCommand command) {
         return todoMapper.updateTodo(command) > 0;
     }
@@ -67,6 +72,7 @@ public class TodoService {
      * 할 일 삭제
      * @param id 삭제할 할 일 id
      */
+    @Transactional
     public void deleteById(Long id) {
         todoMapper.deleteById(id);
     }
@@ -88,6 +94,7 @@ public class TodoService {
      * @param command {@link PostponeTodoCommand}
      * @return 영향받은 행의 수
      */
+    @Transactional
     public boolean postponeTodo(PostponeTodoCommand command) {
         return todoMapper.postponeTodo(command) > 0;
     }
