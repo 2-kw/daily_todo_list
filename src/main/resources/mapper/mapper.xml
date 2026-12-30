@@ -30,7 +30,7 @@
     </select>
 
     <!-- 할 일 생성 -->
-    <insert id="insert"
+    <insert id="insertTodo"
             parameterType="project.dailytodo.model.Todo"
             useGeneratedKeys="true"
             keyProperty="id">
@@ -60,15 +60,6 @@
         WHERE id = #{id}
     </delete>
 
-    <!-- 할 일 알림용 할 일 조회 -->
-    <select id="findReminderTodos" resultMap="todoResultMap">
-        SELECT id, title, completed, todo_date, todo_time
-        FROM todo
-        WHERE completed = FALSE
-        AND todo_time IS NOT NULL
-        ORDER BY todo_date, todo_time, id
-    </select>
-
     <!-- 월별 할 일 개수 조회 -->
     <select id="findCalendarSummary" resultMap="todoDaySummaryMap">
         SELECT todo_date,
@@ -88,6 +79,6 @@
         SET todo_date = #{todoDate}
         WHERE id = #{id}
         AND completed = FALSE
-        AND todo_date &lt;= #{todoDate}
+        AND DATEADD('DAY', 1, todo_date) = #{todoDate}
     </update>
 </mapper>
