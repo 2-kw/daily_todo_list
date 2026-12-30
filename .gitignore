@@ -35,3 +35,13 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Local settings, H2 data and backups ###
+/local.properties
+/data/
+*.mv.db
+*.trace.db
+.env
+.env.*
+!.env.example
+/frontend-router-backup/
