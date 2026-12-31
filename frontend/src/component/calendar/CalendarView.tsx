@@ -1,11 +1,11 @@
 import {View} from "react-native";
 import {Calendar} from "react-native-calendars";
-import {CalendarSummary} from "../../types/Todo";
+import {FindCalendarSummaryResponse} from "../../types/TodoResponse";
 import {useTheme} from "../../context/ThemeContext";
 
 type CalendarViewProps = {
     selectedDate: string;
-    calendarSummary: CalendarSummary[] | null;
+    calendarSummary: FindCalendarSummaryResponse[] | null;
     onChangeDate: (date: string) => void;
     onChangeMonth: (month: string) => void;
 }

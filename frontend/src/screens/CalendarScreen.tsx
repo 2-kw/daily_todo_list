@@ -3,7 +3,7 @@ import {Text, View} from "react-native";
 import {CalendarHeader} from "../component/calendar/CalendarHeader";
 import CalendarView from "../component/calendar/CalendarView";
 import {useEffect, useState} from "react";
-import {CalendarSummary} from "../types/Todo";
+import {FindCalendarSummaryResponse} from "../types/TodoResponse";
 import {findCalendarSummary} from "../api/todoApi";
 import {useTheme} from "../context/ThemeContext";
 
@@ -17,7 +17,7 @@ export default function CalendarScreen({selectedDate, onChangeDate, onOpenTodo}:
     // 현재 선택된 달의 상태를 관리
     const [visibleMonth, setVisibleMonth] = useState<string>(selectedDate.slice(0, 7));
     // 현재 선택된 달의 일정 요약을 관리
-    const [calendarSummary, setCalendarSummary] = useState<CalendarSummary[] | null>(null);
+    const [calendarSummary, setCalendarSummary] = useState<FindCalendarSummaryResponse[] | null>(null);
     // 현재 선택된 달의 일정 요약을 불러오지 못했을 때의 에러 메시지를 관리
     const [calendarError, setCalendarError] = useState<string | null>(null);
 

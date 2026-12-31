@@ -1,7 +1,7 @@
 import {Keyboard, KeyboardAvoidingView, Modal, Platform, Text, TextInput, View} from "react-native";
 import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
 import {ActionButton} from "../../common/ActionButton";
-import {Todo} from "../../types/Todo";
+import {TodoResponse} from "../../types/TodoResponse";
 import {useEffect, useState} from "react";
 import DateTimePicker from '@react-native-community/datetimepicker';
 import {formatTime} from "../../utils/DateUtils";
@@ -9,7 +9,7 @@ import {useTheme} from "../../context/ThemeContext";
 
 type TodoFormModalProps = {
     visible: boolean;
-    editingTodo: Todo | null;
+    editingTodo: TodoResponse | null;
     onClose: () => void;
     onSaveTodo: (title: string, todoTime: string | null) => Promise<void>;
     formError: string | null;

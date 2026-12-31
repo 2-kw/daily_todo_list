@@ -1,17 +1,17 @@
-import {CalendarSummary, CreateTodoRequest, Todo, UpdateTodoRequest} from "../types/Todo";
+import {FindCalendarSummaryResponse, CreateTodoRequest, TodoResponse, UpdateTodoRequest, UpdateTodoCompletionRequest, PostponeTodoRequest} from "../types/TodoResponse";
 import {apiClient} from "./apiClient";
 
 // 할 일 조회
-export async function getTodos(date: string): Promise<Todo[]> {
-    const response = await apiClient.get<Todo[]>("/todos", {
+export async function getTodos(date: string): Promise<TodoResponse[]> {
+    const response = await apiClient.get<TodoResponse[]>("/todos", {
         params: {date}
     });
     return response.data;
 }
 
 // 할 일 저장
-export async function createTodo(data: CreateTodoRequest) : Promise<Todo> {
-    const response = await apiClient.post<Todo>("/todos", data);
+export async function createTodo(data: CreateTodoRequest) : Promise<TodoResponse> {
+    const response = await apiClient.post<TodoResponse>("/todos", data);
     return response.data;
 }
 
@@ -21,8 +21,8 @@ export async function updateTodo(id: number, data: UpdateTodoRequest) : Promise<
 }
 
 // 할 일 완료 여부 업데이트
-export async function updateCompletion(id:number, completed: boolean): Promise<void> {
-    await apiClient.post<void>(`/todos/${id}/completed`, {completed});
+export async function updateCompletion(id:number, data: UpdateTodoCompletionRequest): Promise<void> {
+    await apiClient.post<void>(`/todos/${id}/completed`, data);
 }
 
 // 할 일 삭제
@@ -31,8 +31,8 @@ export async function deleteTodoById(id: number): Promise<void> {
 }
 
 // 월별 할 일 개수 조회
-export async function findCalendarSummary(month: string): Promise<CalendarSummary[]> {
-    const response = await apiClient.get<CalendarSummary[]>(
+export async function findCalendarSummary(month: string): Promise<FindCalendarSummaryResponse[]> {
+    const response = await apiClient.get<FindCalendarSummaryResponse[]>(
         "/todos/calendar-summary",
         {params: {month}}
     )
@@ -40,6 +40,6 @@ export async function findCalendarSummary(month: string): Promise<CalendarSummar
 }
 
 // 할 일 미루기
-export async function postponeTodo(id: number, todoDate: string): Promise<void> {
-    await apiClient.patch<void>(`/todos/${id}/date`, {todoDate});
+export async function postponeTodo(id: number, data: PostponeTodoRequest): Promise<void> {
+    await apiClient.patch<void>(`/todos/${id}/date`, data);
 }
