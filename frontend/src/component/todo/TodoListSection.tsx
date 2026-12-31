@@ -1,21 +1,19 @@
-import {type ScreenStyles} from "../../styles/appStyles";
-import {FlatList, Text, View} from "react-native";
+import {FlatList, Text, TextInput, View} from "react-native";
 import TodoItem from "./TodoItem";
-import TodoSearchInput from "./TodoSearchInput";
-import {Todo} from "../../types/Todo";
+import {TodoResponse, UpdateTodoCompletionRequest} from "../../types/TodoResponse";
 import {useState} from "react";
+import {useTheme} from "../../context/ThemeContext";
 
 type TodoListSectionProps = {
-    styles: ScreenStyles;
-    todos: Todo[];
-    onEdit: (todo: Todo) => void;
-    onUpdateCompletion: (todoId: number, completed: boolean) => void;
+    todos: TodoResponse[];
+    onEdit: (todo: TodoResponse) => void;
+    onUpdateCompletion: (todoId: number, data: UpdateTodoCompletionRequest) => void;
     onDelete: (todoId: number) => void;
-    onPostpone: (todo: Todo) => void;
+    onPostpone: (todo: TodoResponse) => void;
 }
 
 // 할 일 목록 섹션
-export default function TodoListSection({styles, todos, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoListSectionProps) {
+export default function TodoListSection({todos, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoListSectionProps) {
     // 검색어 상태 관리
     const [searchText, setSearchText] = useState<string>('');
     // 검색어 키워드(공백 제거, 소문자 변환)
@@ -24,29 +22,41 @@ export default function TodoListSection({styles, todos, onEdit, onUpdateCompleti
     // 검색어에 해당하는 할 일 목록
     const searchedTodos = todos.filter((todo) => todo.title.toLocaleLowerCase().includes(keyword))
 
+    const {styles} = useTheme();
+
     return (
         <View style={styles.list}>
-            <TodoSearchInput styles={styles}
-                searchText={searchText}
-                onChangeSearchText={setSearchText}
-            />
-            <Text style={styles.section}>할 일 목록</Text>
-            {searchedTodos.length === 0 ? <Text style={styles.empty}>할 일 목록이 없습니다.</Text> : (
-                <FlatList contentContainerStyle={styles.listContent}
-                    data={searchedTodos}
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({item}) =>
-                        <TodoItem
-                            styles={styles}
-                            todo={item}
-                            onEdit={onEdit}
-                            onUpdateCompletion={onUpdateCompletion}
-                            onDelete={onDelete}
-                            onPostpone={onPostpone}
+            <FlatList
+                // 목록 상단
+                ListHeaderComponent={
+                    <>
+                        <TextInput
+                            style={styles.input} placeholderTextColor={styles.placeholder}
+                            placeholder="할 일 검색하기"
+                            value={searchText}
+                            onChangeText={setSearchText}
                         />
+                        <Text style={styles.section}>할 일 목록</Text>
+                    </>
                 }
-                />
-            )}
+                contentContainerStyle={styles.listContent}
+                keyExtractor={(item) => item.id.toString()}
+                // 빈 목록인 경우
+                ListEmptyComponent={<Text style={styles.empty}>할 일 목록이 없습니다.</Text>}
+                data={searchedTodos}
+                // 렌더링할 할 일 항목들
+                renderItem={({item}) =>
+                    <TodoItem
+                        todo={item}
+                        onEdit={onEdit}
+                        onUpdateCompletion={onUpdateCompletion}
+                        onDelete={onDelete}
+                        onPostpone={onPostpone}
+                    />
+                }
+                // 목록의 하단에 표시할 텍스트
+                ListFooterComponent={<Text>할 일을 더 추가해보세요</Text>}
+            />
         </View>
     )
 }

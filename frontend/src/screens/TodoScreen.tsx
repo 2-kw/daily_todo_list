@@ -1,4 +1,3 @@
-import {ScreenStyles} from "../styles/appStyles";
 import {Text, View} from "react-native";
 import TodoHeader from "../component/todo/TodoHeader";
 import DateNavigator from "../component/todo/DateNavigator";
@@ -6,28 +5,24 @@ import ProgressCard from "../component/todo/ProgressCard";
 import TodoListSection from "../component/todo/TodoListSection";
 import TodoFormModal from "../component/todo/TodoFormModal";
 import {useEffect, useState} from "react";
-import {Todo} from "../types/Todo";
+import {TodoResponse, UpdateTodoCompletionRequest} from "../types/TodoResponse";
 import {createTodo, deleteTodoById, getTodos, postponeTodo, updateCompletion, updateTodo} from "../api/todoApi";
 import TodoCreateButton from "../component/todo/TodoCreateButton";
 import {formatDate} from "../utils/DateUtils";
+import {useTheme} from "../context/ThemeContext";
 
 type ScreenProps = {
-    styles: ScreenStyles;
-    isDarkTheme: boolean;
-    onChangeTheme: (enabled: boolean) => void;
     selectedDate: string;
-    onGoToPreviousDay: () => void;
-    onGoToNextDay: () => void;
-    onGoToToday: () => void;
+    onChangeDate: (value: -1 | 1 | string) => void;
     onOpenCalendar: () => void;
 };
 
-export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selectedDate, onGoToPreviousDay, onGoToNextDay, onGoToToday, onOpenCalendar}: ScreenProps) {
+export default function TodoScreen({selectedDate, onChangeDate, onOpenCalendar}: ScreenProps) {
 
     // 할 일 목록 상태 관리
-    const [todos, setTodos] = useState<Todo[]>([]);
+    const [todos, setTodos] = useState<TodoResponse[]>([]);
     // 수정 중인 할 일 상태 관리
-    const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+    const [editingTodo, setEditingTodo] = useState<TodoResponse | null>(null);
     // 폼이 열리는 시점을 관리
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
     // 목록 조회 상태 관리
@@ -44,12 +39,15 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     // 달성률
     const completedRate = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 
+    const {styles} = useTheme();
+
     // 할 일 목록 렌더링 시점 관리
     useEffect(() => {
         setLoadStatus('loading');
         const fetchTodo = async () => {
             try {
                 const response = await getTodos(selectedDate);
+
                 setTodos(response);
                 setLoadStatus('ready');
             } catch (error) {
@@ -88,10 +86,10 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     // 할 일 완료 상태 업데이트 함수
     const updateTodoCompletion = async (
         todoId: number,
-        completed: boolean
+        request: UpdateTodoCompletionRequest
     ) => {
         try{
-            await updateCompletion(todoId, completed);
+            await updateCompletion(todoId, request);
 
             const data = await getTodos(selectedDate);
             setTodos(data);
@@ -115,7 +113,7 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     }
 
     // 할 일 미루기 함수
-    const handlePostponeTodo = async (todo: Todo) => {
+    const handlePostponeTodo = async (todo: TodoResponse) => {
 
         // 완료된 할 일인지 검사
         if(todo.completed) {
@@ -126,7 +124,7 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
             const todoDate = new Date(todo.todoDate);
             todoDate.setDate(todoDate.getDate()+1);
 
-            await postponeTodo(todo.id, formatDate(todoDate));
+            await postponeTodo(todo.id, {todoDate: formatDate(todoDate)});
             // 성공 시 목록에서 제거
             setTodos(prevTodos => prevTodos.filter(t => t.id !== todo.id));
         } catch (error) {
@@ -143,7 +141,7 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     }
 
     // 할 일 수정 모달 열기 함수
-    const openEditModal = (todo: Todo) => {
+    const openEditModal = (todo: TodoResponse) => {
         setIsModalOpen(true);
         setEditingTodo(todo);
     }
@@ -155,32 +153,21 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
     }
   return (
       <View style={styles.screen}>
-        <TodoHeader
-            styles={styles}
-            isDarkMode={isDarkTheme}
-            onChangeTheme={onChangeTheme}
-            selectedDate={selectedDate}
-        />
+        <TodoHeader selectedDate={selectedDate}/>
         <DateNavigator
-            styles={styles}
-            onGoToPreviousDay={onGoToPreviousDay}
-            onGoToNextDay={onGoToNextDay}
-            onGoToToday={onGoToToday}
+            onChangeDate={onChangeDate}
             onOpenCalendar={onOpenCalendar}
         />
         <ProgressCard
-            styles={styles}
             totalCount={totalCount}
             completedCount={completedCount}
             completedRate={completedRate}
         />
         <TodoCreateButton
-            styles={styles}
             onOpenCreateModal={openCreateModal}
         />
         {actionError && <Text style={styles.error}>{actionError}</Text>}
         <TodoFormModal
-            styles={styles}
             visible={isModalOpen}
             editingTodo={editingTodo}
             onClose={closeModal}
@@ -197,7 +184,6 @@ export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selected
 
           {loadStatus === 'ready' && (
               <TodoListSection
-                  styles={styles}
                   todos={todos}
                   onEdit={openEditModal}
                   onUpdateCompletion={updateTodoCompletion}
