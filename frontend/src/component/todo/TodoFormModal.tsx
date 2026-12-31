@@ -39,7 +39,7 @@ export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo
     }, [visible, editingTodo]);
 
     // 시간 선택기 spinner를 오픈
-    function openTimePicker() {
+    const openTimePicker = () => {
         Keyboard.dismiss();
 
         if(pickerTime !== null) {
